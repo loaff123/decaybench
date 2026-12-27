@@ -1,5 +1,7 @@
 # DecayBench
 
+[Explore the decay curves · 在线体验](https://loaff123.github.io/decaybench/)
+
 A room response that gives **0.205 s** can appear to last **7.43 s** after adding a quiet noise floor. DecayBench shows where that extra time comes from and when to withhold an estimate.
 
 [简体中文](#简体中文) · [Methods and tests](REPORT.md) · [Measured data and attribution](NOTICE.md)
