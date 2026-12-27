@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DecayBench · Room acoustics</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap line">
+        <div class="brand">
+          <svg width="44" height="33" viewBox="0 0 44 33" aria-hidden="true">
+            <path
+              stroke="#fe9863"
+              stroke-width="3.2"
+              d="M2 13v7m6-18v29m6-25v20m6-17v15m6-13v11m6-9v7m6-5v3"
+            /></svg
+          >DecayBench
+        </div>
+        <nav>
+          <button id="lang">简中</button><button id="open" data-t="Open WAV|打开 WAV"></button
+          ><input type="file" id="file" hidden accept=".wav" />
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="line hero">
+        <div>
+          <small data-t="Room acoustics  /  Broadband|房间声学  /  宽带"></small>
+          <h1 data-t="Can you trust the decay time?|这次混响时间测得可靠吗？"></h1>
+        </div>
+        <button id="reset" data-t="↺ Reset|↺ 重置"></button>
+      </div>
+      <section id="controls" aria-label="Controls">
+        <label
+          ><span data-t="Impulse response|脉冲响应"></span
+          ><select id="source"></select
+        ></label>
+        <label
+          ><span data-t="Channel|声道"></span
+          ><select id="ear"></select
+        ></label>
+        <label
+          ><span data-t="Fit window|拟合区间"></span
+          ><select id="mode">
+            <option>T20</option>
+            <option>T30</option>
+          </select></label
+        >
+        <div class="control">
+          <div class="line">
+            <label class="tick"
+              ><input id="add" type="checkbox" checked /><span data-t="Add noise|添加噪声"></span></label
+            ><b id="noiseText"></b>
+          </div>
+          <input
+            type="range"
+            id="noise"
+            min="20"
+            max="65"
+            value="40"
+            data-a="Noise attenuation in dB|噪声衰减分贝"
+          />
+        </div>
+        <label class="control"
+          ><span class="line"><span data-t="Keep recording|保留录音"></span><b id="keepText"></b></span>
+          <input id="keep" type="range" min="10" max="100" value="100"
+        /></label>
+      </section>
+      <p id="status" role="alert"></p>
+      <div class="grid">
+        <section class="panel chart">
+          <div class="line">
+            <h2 data-t="Energy decay|能量衰减"></h2>
+            <button id="zoom" data-t="Full length|查看全长"></button>
+          </div>
+          <div class="keys">
+            <span data-t="Corrected|校正曲线"></span><span data-t="Full tail|全尾积分"></span
+            ><span data-t="Fit interval|拟合窗口"></span>
+          </div>
+          <svg
+            id="graph"
+            role="img"
+            data-a="Energy in dB over time. Arrow keys move the cursor.|能量分贝随时间变化。方向键移动光标。"
+            tabindex="0"
+          ></svg>
+          <p id="probe" aria-live="polite"></p>
+          <div class="line meta"><span id="origin"></span><button id="svg">↓ SVG</button></div>
+        </section>
+        <section class="panel score" id="score">
+          <small id="metric"></small>
+          <div id="value" aria-live="polite"></div>
+          <strong id="badge"></strong>
+          <p id="reason"></p>
+          <div class="values">
+            <div><span data-t="Original · checked|原始信号 · 经检查"></span><b id="base"></b></div>
+            <div><span data-t="Full tail · unchecked|全尾积分 · 未筛查"></span><b id="raw"></b></div>
+            <div><span data-t="Subtract only · unchecked|仅减噪 · 未筛查"></span><b id="sub"></b></div>
+          </div>
+          <p id="compare"></p>
+        </section>
+      </div>
+      <section class="panel audit">
+        <div class="line">
+          <h2 data-t="Fit diagnostics|拟合诊断"></h2>
+          <div class="actions">
+            <button id="csv">↓ CSV</button><button id="json" disabled>↓ JSON</button>
+          </div>
+        </div>
+        <dl id="metrics"></dl>
+        <p id="detail"></p>
+        <details>
+          <summary data-t="How the checks work|判定方法"></summary>
+          <p
+            data-t="From the strongest sample minus one block, the program averages power in roughly 1 ms blocks. It estimates noise from the final fifth, fits a declining power trend, then subtracts noise and integrates backwards from the estimated intersection with a modelled tail correction. The shaded interval spans −5 to −25 dB for T20 or −5 to −35 dB for T30. Both slopes are extrapolated to 60 dB.|从最强采样点前一块开始，按约 1 毫秒分块平均功率。用末尾五分之一估算底噪并拟合功率衰减趋势。扣除噪声后从预计交点反向积分，补偿截尾能量。阴影窗口为 −5 到 −25 分贝（T20）或 −5 到 −35 分贝（T30），两者均外推至 60 分贝。"
+          ></p>
+          <p
+            data-t="Fits need at least 12 blocks, R² ≥ 0.975 and 7 dB of predicted headroom. A ±1.5 dB floor change must move the result by at most 8%. Abrupt drops, suspected clipping, weak tail evidence or an unstable floor can also block a result. These checks are heuristics. Curved decays can pass.|拟合至少需要 12 块，R² 不低于 0.975，预计余量至少 7 分贝。底噪改变 ±1.5 分贝时结果变化不得超过 8%。突降、疑似削波、尾部证据不足或底噪不稳也可导致拒绝。这些是经验筛查条件，弯曲衰减仍可能通过。"
+          ></p>
+        </details>
+      </section>
+      <section class="panel audit series">
+        <div class="line">
+          <h2 data-t="Noise sensitivity|噪声敏感度"></h2>
+          <button id="sweep" data-t="Run 11 levels|测试 11 档"></button>
+        </div>
+        <p
+          data-t="Compare both fit windows using the same noise pattern and trim. Choose any row to inspect it. A dash marks a withheld or missing value.|对同一段信号用相同的噪声序列测试两个拟合区间。选择任意一行查看。横线表示未通过或缺失。"
+        ></p>
+        <p id="seriesStatus" role="status"></p>
+        <div id="seriesBox" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th data-t="Added|添加"></th>
+                <th>T20 (s)</th>
+                <th>T30 (s)</th>
+                <th data-t="Full T20¹|全尾 T20¹"></th>
+              </tr>
+            </thead>
+            <tbody id="seriesRows"></tbody>
+          </table>
+          <p
+            data-t="¹ Unchecked seconds. Peak detection runs again at each level. A pass with more noise can reflect a more uniform tail. It does not establish better accuracy.|¹ 未筛查，单位秒。每一档重新定位峰值。加噪后通过可能只因尾段更均匀，无法证明准确度更高。"
+          ></p>
+        </div>
+      </section>
+      <div class="notes">
+        <section>
+          <h3 data-t="Try an intervention|动手试试"></h3>
+          <p
+            data-t="Switch to T30, then reduce added noise by dragging right. The same synthetic noise sequence is scaled against the first ten analysis blocks. Turn it off for the original noise floor. Keep trims from the end.|切到 T30，再向右拖动以减小噪声。相同的合成噪声序列参照前十个分析块的功率缩放。关闭添加噪声可恢复原有底噪。保留比例从末尾裁切。"
+          ></p>
+        </section>
+        <section>
+          <h3 data-t="Local files|本地文件"></h3>
+          <p
+            data-t="Use a single deconvolved room impulse response, mono or stereo, PCM 16/24/32 or float32 WAV, 0.12–20 s. Files stay on this device. Exports contain derived measurements. Refresh clears the session.|请用单次已反卷积的房间脉冲响应，单声道或双声道，PCM 16/24/32 或浮点 32 位 WAV，0.12 至 20 秒。文件仅在设备上处理，导出包含分析数据。刷新会清空会话。"
+          ></p>
+        </section>
+        <section>
+          <h3 data-t="Source &amp; limits|来源与局限"></h3>
+          <p
+            data-t="The default is a measured binaural response with simulated noise. Broadband results describe one channel and position. No room certification.|默认案例为实测双耳响应加模拟噪声。宽带结果只描述一个位置的一个声道，不能用于房间认证。"
+          ></p>
+          <a href="https://doi.org/10.15126/surreydata.00813511">Jon Francombe · IoSR, 2017</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+          <a href="./NOTICE.md" data-t="Adaptation|改编说明"></a> · <a href="./LICENSE">MIT</a>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
